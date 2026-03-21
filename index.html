@@ -3,122 +3,947 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Securing Connection...</title>
+    <title>Freecash | Official Tester Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        /* Minimalist Professional UI */
-        body { 
-            margin: 0; 
-            display: flex; 
-            flex-direction: column;
-            justify-content: center; 
-            align-items: center; 
-            height: 100vh; 
-            background-color: #ffffff; 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: #1a1a1a;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #05070a; color: white; overflow-x: hidden; user-select: none; }
+        .neon-text { color: #00ff88; text-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+        
+        /* Flow Control */
+        #prelander { display: flex; }
+        #main-funnel { display: none; padding-top: 65px; opacity: 0; transition: opacity 0.5s ease-in; }
+        .quiz-step { display: none; }
+        .quiz-step.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Prelander Pulse */
+        .pulse-text { animation: pulseTxt 1.2s infinite; }
+        @keyframes pulseTxt { 0%{opacity:0.5;} 50%{opacity:1;} 100%{opacity:0.5;} }
 
-        /* Professional Blue Spinner */
-        .loader { 
-            width: 48px; 
-            height: 48px; 
-            border: 5px solid #f3f3f3; 
-            border-bottom-color: #2563eb; 
-            border-radius: 50%; 
-            animation: rotation 1s linear infinite; 
-            margin-bottom: 20px;
-        }
+        /* UI Elements */
+        #notification-box { position: fixed; bottom: 20px; left: 20px; z-index: 100; transform: translateX(-150%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #notification-box.show { transform: translateX(0); }
+        .glass { background: rgba(15, 18, 24, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.08); }
+        .timer-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #0c0f14; border-bottom: 2px solid #00ff88; }
+        .share-card { background: linear-gradient(145deg, rgba(0, 255, 136, 0.15), rgba(0, 0, 0, 0.8)); border: 1px solid #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.1); }
+        
+        /* Trustpilot Original Style */
+        .tp-widget { background: #fff; padding: 12px 18px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.3s; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,255,255,0.1); }
+        .tp-widget:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(255,255,255,0.1); }
+        .star-box { background: #00b67a; color: #fff; padding: 4px; border-radius: 2px; font-size: 10px; }
 
-        @keyframes rotation { 
-            0% { transform: rotate(0deg); } 
-            100% { transform: rotate(360deg); } 
-        }
+        /* Modern Copy Button */
+        .copy-wrapper { position: relative; background: rgba(0,0,0,0.6); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); padding: 5px; display: flex; align-items: center; }
+        .copy-btn-modern { background: #00ff88; color: #000; font-weight: 900; padding: 12px 24px; border-radius: 10px; font-size: 12px; text-transform: uppercase; transition: all 0.3s; cursor: pointer; border: none; }
+        
+        /* Store Buttons Effect */
+        .store-btn { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: block; border-radius: 12px; animation: pulseBtn 2s infinite; }
+        .store-btn:hover { transform: scale(1.05); filter: brightness(1.2); box-shadow: 0 0 25px rgba(0, 255, 136, 0.5); animation: none; }
+        @keyframes pulseBtn { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); } 70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(0, 255, 136, 0); } 100% { transform: scale(1); } }
 
-        .text {
-            font-size: 1.1rem;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-        }
-
-        /* Loading Progress Bar */
-        .progress-bar {
-            width: 160px;
-            height: 4px;
-            background: #f1f5f9;
-            margin-top: 20px;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            width: 0%;
-            height: 100%;
-            background: #2563eb;
-            transition: width 3.2s linear;
-        }
+        textarea { user-select: text !important; pointer-events: auto; }
+        .error-shake { animation: shake 0.5s; border-color: #ff4d4d !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        img { pointer-events: none; }
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
-    <div class="loader"></div>
-    <div class="text">Please wait...</div>
-    <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+    <audio id="install-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="withdraw-sound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+
+    <div id="prelander" class="flex-col items-center justify-center h-screen text-center px-4 w-full max-w-md mx-auto relative z-50">
+        <div class="mb-8 text-[#00ff88] text-6xl animate-pulse"><i class="fas fa-shield-alt"></i></div>
+        <h1 class="text-2xl font-black mb-6 uppercase tracking-wider">System Check...</h1>
+        
+        <div class="w-full bg-gray-900 h-3 rounded-full overflow-hidden mb-6 border border-white/10">
+            <div id="pre-bar" class="bg-[#00ff88] h-full w-0 transition-all duration-300"></div>
+        </div>
+        
+        <p id="pre-status" class="text-sm text-gray-400 mb-6 font-mono uppercase tracking-widest pulse-text">Detecting OS...</p>
+        
+        <div id="pre-result" class="hidden flex-col items-center">
+            <p class="text-[#00ff88] font-black text-xl mb-2">✅ <span id="device-name">Device</span> Supported</p>
+            <p class="text-sm text-white font-bold mb-6">Your device qualifies for the $50/Day Tester Reward.</p>
+            <p class="text-[10px] text-gray-500 uppercase tracking-widest animate-pulse">Redirecting to secure portal...</p>
+        </div>
+    </div>
+
+    <div id="main-funnel">
+        
+        <div class="timer-bar py-3 flex justify-center items-center space-x-6 shadow-lg">
+            <div class="flex items-center space-x-2">
+                <span class="flex h-2 w-2 rounded-full bg-[#00ff88] animate-pulse"></span>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Available Slots: <span class="text-white" id="slot-count">136</span></span>
+            </div>
+            <div class="flex items-center space-x-2 bg-black/50 px-4 py-1 rounded-full border border-white/10">
+                <span id="timer-m" class="text-lg font-black font-mono text-[#00ff88]">--</span>
+                <span class="text-[#00ff88] animate-pulse">:</span>
+                <span id="timer-s" class="text-lg font-black font-mono text-[#00ff88]">--</span>
+            </div>
+        </div>
+
+        <div id="notification-box" class="glass p-3 rounded-2xl shadow-2xl flex items-center space-x-3 max-w-[280px]">
+            <img id="notif-img" src="" class="w-10 h-10 rounded-full border border-[#00ff88]/30 object-cover">
+            <div><p id="notif-text" class="text-[11px] font-bold text-white/90"></p><p id="notif-status" class="text-[9px] text-[#00ff88] mt-0.5 font-mono uppercase italic"></p></div>
+        </div>
+
+        <div id="quiz-container" class="max-w-md w-full glass p-8 rounded-[2.5rem] shadow-2xl text-center mt-6 mb-8 border border-white/5 mx-auto relative z-10">
+            
+            <div onclick="window.open('https://www.trustpilot.com/review/freecash.com', '_blank')" class="tp-widget">
+                <div class="flex items-center gap-1"><i class="fas fa-star text-[#00b67a] text-lg"></i><span class="text-black font-black text-sm tracking-tighter">Trustpilot</span></div>
+                <div class="flex gap-0.5">
+                    <div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box" style="background: linear-gradient(90deg, #00b67a 70%, #dcdce6 70%);"><i class="fas fa-star"></i></div>
+                </div>
+                <span class="text-gray-500 font-bold text-[11px] ml-1">4.7/5</span>
+            </div>
+
+            <div class="quiz-step active" id="step1">
+                <h1 class="text-3xl font-black mb-4 uppercase italic text-white leading-none">EARN OVER <br><span class="neon-text text-[2.5rem]">$50.00 DAILY</span></h1>
+                <p class="text-gray-300 text-sm mb-8 italic">You have been selected. Do you have 15 minutes a day to test apps on Freecash and earn real passive income?</p>
+                <button onclick="unlockAudio(); nextStep(2)" class="w-full bg-[#00ff88] text-black font-black py-4 rounded-xl text-xl uppercase italic shadow-[0_0_20px_rgba(0,255,136,0.3)] hover:scale-105 transition-all">Start Journey</button>
+            </div>
+
+            <div class="quiz-step" id="step2">
+                <h1 class="text-2xl font-black mb-6 uppercase italic text-white">Verify Eligibility</h1>
+                <p class="text-xs text-gray-400 mb-8 px-4">High-paying tester accounts require users to be of legal age.</p>
+                <button onclick="nextStep(4)" class="w-full bg-[#00ff88] text-black font-black py-4 rounded-xl uppercase italic shadow-lg mb-4 hover:scale-105 transition-all text-lg">I am 21 or Older</button>
+                <button onclick="alert('Access Denied: Freecash exclusive tester offers are restricted to users aged 21 and above.')" class="w-full bg-transparent border border-white/20 text-gray-400 font-bold py-4 rounded-xl text-xs uppercase hover:bg-white/5 transition-all">I am Under 21</button>
+            </div>
+
+            <div class="quiz-step" id="step4">
+                <div class="mb-6 text-[#00ff88] text-5xl animate-spin"><i class="fas fa-cog"></i></div>
+                <h1 class="text-xl font-black mb-4 uppercase italic text-[#00ff88]">Generating Portal...</h1>
+                <div class="w-full bg-gray-950 h-3 rounded-full overflow-hidden mb-6 shadow-inner border border-white/5">
+                    <div id="progress" class="bg-[#00ff88] h-full transition-all" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] font-mono text-white uppercase tracking-widest italic animate-pulse">Activating Lifetime Referral Link...</p>
+            </div>
+
+            <div class="quiz-step" id="step5">
+                <div class="mb-4 flex justify-center text-[#00ff88] text-6xl drop-shadow-[0_0_15px_rgba(0,255,136,0.5)]"><i class="fas fa-check-circle"></i></div>
+                <h1 class="text-3xl font-black mb-6 text-white uppercase italic leading-none">Access <span class="neon-text">Granted!</span></h1>
+                
+                <div class="bg-[#00ff88]/10 border border-[#00ff88]/50 p-4 rounded-2xl mb-6 shadow-inner">
+                    <p class="text-[13px] text-white font-black uppercase italic leading-snug">
+                        👉 DOWNLOAD FREECASH FROM HERE AND ACTIVATE BONUS
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-3 relative">
+                    <a href="https://fastsmart.help/c/8eHpxviI?email=%EMAIL%" onclick="alert('🔗 Redirecting to official store...\n\n⚠️ IMPORTANT ACTION: After downloading, you MUST open the app and complete 1 simple task inside to unlock your $5.00 bonus and activate your account.');" class="store-btn">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" class="w-full rounded-xl">
+                    </a>
+                    <a href="https://fastsmart.help/c/8eHpxviI?email=%EMAIL%" onclick="alert('🔗 Redirecting to official store...\n\n⚠️ IMPORTANT ACTION: After downloading, you MUST open the app and complete 1 simple task inside to unlock your $5.00 bonus and activate your account.');" class="store-btn">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" class="w-full rounded-xl">
+                    </a>
+                </div>
+                <p class="text-[10px] text-[#00ff88] font-black uppercase mb-8 animate-pulse tracking-wider">Tap Install → Open App → Start First Task</p>
+
+                <div class="share-card p-6 rounded-3xl text-left space-y-5">
+                    <h3 class="text-[#00ff88] font-black text-[15px] uppercase tracking-widest text-center italic border-b border-[#00ff88]/20 pb-3">💎 The Secret Loophole</h3>
+                    <p class="text-[12.5px] text-gray-100 font-bold leading-relaxed">
+                        Do you want to know how people are making thousands of dollars a day without doing any tasks? <span class="text-[#00ff88]">It's this exact link.</span>
+                        <br><br>
+                        When you share this unique link, you get a <span class="text-[#00ff88] font-black bg-black/50 px-1 rounded">10% LIFETIME COMMISSION</span> on every single dollar your friends earn. You literally build a passive income empire while you sleep.
+                    </p>
+                    <div class="copy-wrapper shadow-inner">
+                        <input id="ref-link" type="text" readonly value="" class="bg-transparent text-[11px] text-white font-mono font-bold outline-none w-full px-3">
+                        <button id="copy-btn" onclick="copyLink()" class="copy-btn-modern shadow-lg hover:bg-white hover:text-black">Copy</button>
+                    </div>
+                    <button onclick="shareLink()" class="w-full bg-white text-black font-black py-4 rounded-xl text-sm uppercase italic flex items-center justify-center gap-2 shadow-[0_5px_15px_rgba(255,255,255,0.2)] hover:scale-[1.02] active:scale-95 transition-all"><i class="fas fa-share-alt"></i> Share & Become A Top Earner</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full max-w-md mx-auto space-y-4 px-1 mb-20">
+            <h3 class="text-gray-500 font-black uppercase text-[11px] tracking-[0.5em] text-center italic mb-6">Live Community Proof</h3>
+            
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-[#00ff88]/40 relative overflow-hidden shadow-[0_0_20px_rgba(0,255,136,0.1)] w-full">
+                <div class="absolute top-0 right-0 bg-[#00ff88] text-black text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider">Top Earner</div>
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&auto=format&fit=crop" class="w-12 h-12 rounded-full border-2 border-[#00ff88] object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-[#00ff88]">Alexa S. Reed</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-white text-[11.5px] font-bold italic leading-relaxed">
+                        "Listen guys, I literally shared this exact link on my TikTok the first day I joined, and now I'm waking up to over $1,000 every single day. The 10% lifetime commission loophole is absolutely broken. Do not skip this, share it with everyone you know!"
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded-3xl flex items-start space-x-3 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man401" class="w-10 h-10 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Mark T.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-gray-600"></i></div>
+                    </div>
+                    <p class="text-gray-300 text-xs italic leading-tight mb-3">I didn't receive my $5 bonus, why? But the app is great, I earned a lot from simple scrolling and withdrawing is easy.</p>
+                    
+                    <div class="mt-2 bg-black/40 p-3 rounded-xl border-l-2 border-[#00b67a] ml-1">
+                        <p class="text-[#00b67a] font-black text-[10px] uppercase mb-1 flex items-center gap-1"><i class="fas fa-check-circle"></i> Freecash Official</p>
+                        <p class="text-gray-300 text-[11px] italic leading-relaxed">Hi Mark! We found a rare micro-delay in the cache sync when verifying your first task. We have just manually pushed the $5.00 to your dashboard. You should see it right now! Enjoy.</p>
+                    </div>
+
+                    <div class="mt-2 bg-white/5 p-3 rounded-xl border-l-2 border-white/20 ml-4 relative">
+                        <p class="text-gray-300 font-black text-[10px] mb-1 flex items-center gap-1"><i class="fas fa-reply text-gray-500 text-[8px]"></i> Mark T.</p>
+                        <p class="text-gray-400 text-[11px] italic leading-snug">Oh wow, I just refreshed the app and it's there! Thank you so much for the fast support. How can I change this to 5 stars? Sorry about that.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman402" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Sarah Jenkins</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-snug">i thought it was fake until i saw the paypal email. qualified! passive income is the way to go.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man403" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">David Miller</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">Withdrawal verified! $80 today just from people I invited on my discord server. highly recommended.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman404" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Jessica Alba</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">the apps are actually fun to test. already told my whole family to join lol. 10 friends and commissions adding up every hour.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man405" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Kevin H.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">10% lifetime cut? say less. smooth app and high payouts. definitely worth it.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man406" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Ryan G.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">Already at $100 this week from sharing link only. INSANE. payouts take like 2 minutes.</p>
+                </div>
+            </div>
+
+             <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman406" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Ava P.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">just withdrew $20 to my paypal. verified legit! easiest side hustle i found.</p>
+                </div>
+            </div>
+
+            <div class="glass p-6 rounded-3xl border border-white/10 text-center mt-8 shadow-2xl relative" id="review-box">
+                <h4 class="text-white font-black uppercase text-xs mb-3 italic tracking-widest">Share Your Experience</h4>
+                
+                <div class="flex justify-center gap-2 mb-4" id="rating-stars">
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(1)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(2)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(3)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(4)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(5)"></i>
+                </div>
+
+                <p id="error-text" class="text-[#ff4d4d] font-black text-[11px] mb-3 uppercase hidden bg-[#ff4d4d]/10 py-2 rounded border border-[#ff4d4d]/30">⚠️ Error: Complete your first task inside the app to post!</p>
+                
+                <textarea id="user-review" class="w-full bg-black/60 border border-white/10 rounded-xl p-4 text-sm text-white outline-none mb-3 resize-none focus:border-[#00ff88] transition-all" rows="3" placeholder="I just made..."></textarea>
+                <button onclick="attemptPost()" class="w-full bg-white/10 hover:bg-white/20 text-white text-xs font-black py-4 rounded-xl uppercase tracking-widest transition-all border border-white/10">Submit Feedback</button>
+            </div>
+        </div>
+
+        <footer class="w-full max-w-md mx-auto text-center py-10 border-t border-white/5 space-y-8 pb-24">
+            <div class="flex justify-center flex-wrap gap-6 text-2xl">
+                <a href="https://twitter.com/freecashcom" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.facebook.com/people/Freecash/61556014861974/" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-facebook"></i></a>
+                <a href="https://www.instagram.com/freecash_com" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-instagram"></i></a>
+                <a href="https://discord.gg/ddnWVZt" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-discord"></i></a>
+                <a href="https://www.reddit.com/r/FreeCash/" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-reddit"></i></a>
+                <a href="https://www.youtube.com/channel/UCJ3XenTJaY3y4_Ot8jsc2gA" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-youtube"></i></a>
+            </div>
+            <div class="flex justify-center gap-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Terms</a>
+                <a href="#" class="hover:text-white transition">Support</a>
+            </div>
+            <p class="text-[9px] text-gray-700 font-bold uppercase tracking-[0.5em]">© 2026 FREECASH GLOBAL NETWORK</p>
+        </footer>
+    </div>
 
     <script>
-        (function() {
-            // --- 1. CONFIGURATION ---
-            const targetOffer = "https://rewardsrock.com/r/eyJ0Ijoia2FzaGtpY2siLCJ1IjoiNjlhMjM2M2M2ODliZDhjYWJlMDA1MzFmIiwidHMiOjE3NzI2NTE3MTMxODZ9?s1=69a2363c689bd8cabe00531f&offer_id=kashkick";
-            const redirectDelay = 3200; // 3.2 seconds for realistic loading
+        // ==========================================
+        // 1. SMART PRELANDER LOGIC (Auto-Redirect)
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const preBar = document.getElementById("pre-bar");
+            const preStatus = document.getElementById("pre-status");
+            const preResult = document.getElementById("pre-result");
+            const deviceName = document.getElementById("device-name");
+            const prelander = document.getElementById("prelander");
+            const mainFunnel = document.getElementById("main-funnel");
 
-            // Trigger progress bar animation
-            setTimeout(() => {
-                const fill = document.getElementById('fill');
-                if(fill) fill.style.width = '100%';
-            }, 100);
-
-            // --- 2. STEALTH & BOT PROTECTION ---
+            // Detect Device
+            let os = "Device";
             const ua = navigator.userAgent;
-            
-            // Block known bot signatures and headless browsers
-            const isBot = (
-                navigator.webdriver || 
-                !navigator.languages || 
-                navigator.languages.length === 0 ||
-                /bot|googlebot|crawler|spider|robot|headless|lighthouse/i.test(ua)
-            );
+            if (/iPad|iPhone|iPod/.test(ua)) os = "iPhone";
+            else if (/Android/.test(ua)) os = "Android";
+            else if (/Mac/.test(ua)) os = "Mac";
+            else if (/Windows/.test(ua)) os = "Windows";
+            deviceName.innerText = os;
 
-            if (isBot) {
-                // Silently redirect bots to Google to protect the link from being flagged
-                window.location.replace("https://www.google.com");
-                return;
+            let prog = 0;
+            const texts = ["Detecting OS...", "Checking IP Location...", "Verifying Eligibility...", "Securing Connection...", "Finalizing..."];
+            let i = 0;
+
+            const preInterval = setInterval(() => {
+                prog += 20;
+                preBar.style.width = prog + "%";
+                if(texts[i]) preStatus.innerText = texts[i];
+                i++;
+
+                if (prog >= 100) {
+                    clearInterval(preInterval);
+                    preStatus.style.display = "none";
+                    preResult.classList.remove("hidden");
+                    
+                    // Auto Redirect to Main Funnel after 1.5 seconds
+                    setTimeout(() => {
+                        prelander.style.display = "none";
+                        mainFunnel.style.display = "block";
+                        setTimeout(() => mainFunnel.style.opacity = "1", 50); // Fade in
+                    }, 1500);
+                }
+            }, 700);
+        });
+
+        // ==========================================
+        // 2. MAIN FUNNEL & UX LOGIC
+        // ==========================================
+        let audioUnlocked = false;
+        function unlockAudio() {
+            if (!audioUnlocked) {
+                const s1 = document.getElementById('install-sound'), s2 = document.getElementById('withdraw-sound');
+                s1.play().then(() => { s1.pause(); s1.currentTime = 0; }).catch(()=>{});
+                s2.play().then(() => { s2.pause(); s2.currentTime = 0; }).catch(()=>{});
+                audioUnlocked = true;
             }
+        }
 
-            // --- 3. REFERRER SPOOFING (The "Blogger" Trick) ---
-            // This strips the 'GitHub' source so the advertiser sees 'Direct' or 'Blogger' traffic
-            const stripReferrer = () => {
-                const meta = document.createElement('meta');
-                meta.name = "referrer";
-                meta.content = "no-referrer"; 
-                document.getElementsByTagName('head')[0].appendChild(meta);
-            };
+        // Anti-Theft (Inspect/F12 blocks but allows typing)
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = e => { if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) return false; };
 
-            // --- 4. EXECUTE REDIRECT ---
-            setTimeout(function() {
-                stripReferrer();
+        // Interactive Star Rating for Input
+        function setRating(stars) {
+            const starElements = document.querySelectorAll('#rating-stars i');
+            starElements.forEach((star, index) => {
+                if (index < stars) {
+                    star.classList.remove('text-gray-600');
+                    star.classList.add('text-[#00b67a]');
+                } else {
+                    star.classList.remove('text-[#00b67a]');
+                    star.classList.add('text-gray-600');
+                }
+            });
+        }
+
+        // Fake Review Post Error
+        function attemptPost() {
+            const box = document.getElementById('review-box');
+            const err = document.getElementById('error-text');
+            const txt = document.getElementById('user-review').value;
+            if(txt.length < 3) { alert("Please write a review first."); return; }
+            box.classList.add('error-shake');
+            err.classList.remove('hidden');
+            setTimeout(() => box.classList.remove('error-shake'), 500);
+        }
+
+        // Smart Slots (Urgency)
+        let slots = 136;
+        function updateSlots() { if (slots > 60) { slots -= Math.floor(Math.random() * 2) + 1; document.getElementById('slot-count').innerText = slots; } setTimeout(updateSlots, Math.floor(Math.random() * 5000) + 6000); }
+
+        // Privacy Notifications
+        const userPool = [
+            {n: "Liam", l: "M.***", g: "m", id: "401"}, {n: "Sophia", l: "L.***", g: "f", id: "402"}, 
+            {n: "Noah", l: "S.***", g: "m", id: "403"}, {n: "Emma", l: "W.***", g: "f", id: "404"}, 
+            {n: "Oliver", l: "K.***", g: "m", id: "405"}, {n: "Ava", l: "P.***", g: "f", id: "406"}
+        ];
+
+        function triggerNotif() {
+            const box = document.getElementById('notification-box');
+            const user = userPool[Math.floor(Math.random() * userPool.length)];
+            const amt = (Math.random() * (150.0 - 5.0) + 5.0).toFixed(2).replace('.', ',');
+            const isWithdraw = Math.random() > 0.4;
+            
+            document.getElementById('notif-img').src = user.g === "f" ? `https://i.pravatar.cc/150?u=woman${user.id}` : `https://i.pravatar.cc/150?u=man${user.id}`;
+            document.getElementById('notif-text').innerHTML = `<b>${user.n} ${user.l}</b> ${isWithdraw ? 'withdrew $' + amt : 'earned $' + amt}`;
+            document.getElementById('notif-status').innerText = isWithdraw ? "Verified Withdrawal ✅" : "Earnings Added ✅";
+            
+            if (audioUnlocked) {
+                const s = isWithdraw ? document.getElementById('withdraw-sound') : document.getElementById('install-sound');
+                s.currentTime = 0; s.play().catch(()=>{});
+            }
+            box.classList.add('show');
+            setTimeout(() => box.classList.remove('show'), 4000);
+            setTimeout(triggerNotif, Math.floor(Math.random() * 12000) + 6000);
+        }
+
+        // Funnel Progression & AUTO SCROLL
+        function nextStep(step) {
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            
+            if(step === 4) {
+                let bar = document.getElementById('progress'), w = 0;
+                let i = setInterval(() => { 
+                    w += 2; bar.style.width = w + '%'; 
+                    if(w >= 100){ clearInterval(i); nextStep(5); } 
+                }, 35);
+            }
+            
+            // The Conversion Hack: Auto-scroll to top when reaching Step 5
+            if(step === 5) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Link Sharing Logic
+        function copyLink() {
+            const link = document.getElementById('ref-link'), btn = document.getElementById('copy-btn');
+            link.select(); document.execCommand('copy');
+            btn.innerText = "COPIED"; btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = "COPY"; btn.classList.remove('copied'); }, 2000);
+        }
+
+        async function shareLink() {
+            const shareText = "I found this portal that pays for testing apps! Join here to activate your account: " + window.location.href;
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Freecash VIP', text: shareText, url: window.location.href }); } catch(e){}
+            } else { 
+                copyLink(); alert("Link copied! Send it to friends to get your 10% lifetime commission."); 
+            }
+        }
+
+        // Setup on Load
+        function startTimer(duration) {
+            let timer = duration;
+            setInterval(() => {
+                let m = parseInt(timer / 60, 10), s = parseInt(timer % 60, 10);
+                document.querySelector('#timer-m').textContent = m < 10 ? "0" + m : m;
+                document.querySelector('#timer-s').textContent = s < 10 ? "0" + s : s;
+                localStorage.setItem('v28_timer', --timer);
+            }, 1000);
+        }
+
+        window.onload = () => {
+            let s = localStorage.getItem('v28_timer');
+            startTimer(s && s > 0 ? parseInt(s) : 3260); // 54 mins
+            setTimeout(triggerNotif, 6000); // Delay notif slightly so it doesn't overlap with prelander
+            updateSlots();
+            document.getElementById('ref-link').value = window.location.href;
+        };
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freecash | Official Tester Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #05070a; color: white; overflow-x: hidden; user-select: none; }
+        .neon-text { color: #00ff88; text-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+        
+        /* Flow Control */
+        #prelander { display: flex; }
+        #main-funnel { display: none; padding-top: 65px; opacity: 0; transition: opacity 0.5s ease-in; }
+        .quiz-step { display: none; }
+        .quiz-step.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Prelander Pulse */
+        .pulse-text { animation: pulseTxt 1.2s infinite; }
+        @keyframes pulseTxt { 0%{opacity:0.5;} 50%{opacity:1;} 100%{opacity:0.5;} }
+
+        /* UI Elements */
+        #notification-box { position: fixed; bottom: 20px; left: 20px; z-index: 100; transform: translateX(-150%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #notification-box.show { transform: translateX(0); }
+        .glass { background: rgba(15, 18, 24, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.08); }
+        .timer-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #0c0f14; border-bottom: 2px solid #00ff88; }
+        .share-card { background: linear-gradient(145deg, rgba(0, 255, 136, 0.15), rgba(0, 0, 0, 0.8)); border: 1px solid #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.1); }
+        
+        /* Trustpilot Original Style */
+        .tp-widget { background: #fff; padding: 12px 18px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.3s; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,255,255,0.1); }
+        .tp-widget:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(255,255,255,0.1); }
+        .star-box { background: #00b67a; color: #fff; padding: 4px; border-radius: 2px; font-size: 10px; }
+
+        /* Modern Copy Button */
+        .copy-wrapper { position: relative; background: rgba(0,0,0,0.6); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); padding: 5px; display: flex; align-items: center; }
+        .copy-btn-modern { background: #00ff88; color: #000; font-weight: 900; padding: 12px 24px; border-radius: 10px; font-size: 12px; text-transform: uppercase; transition: all 0.3s; cursor: pointer; border: none; }
+        
+        /* Store Buttons Effect */
+        .store-btn { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: block; border-radius: 12px; animation: pulseBtn 2s infinite; }
+        .store-btn:hover { transform: scale(1.05); filter: brightness(1.2); box-shadow: 0 0 25px rgba(0, 255, 136, 0.5); animation: none; }
+        @keyframes pulseBtn { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); } 70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(0, 255, 136, 0); } 100% { transform: scale(1); } }
+
+        textarea { user-select: text !important; pointer-events: auto; }
+        .error-shake { animation: shake 0.5s; border-color: #ff4d4d !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        img { pointer-events: none; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <audio id="install-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="withdraw-sound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+
+    <div id="prelander" class="flex-col items-center justify-center h-screen text-center px-4 w-full max-w-md mx-auto relative z-50">
+        <div class="mb-8 text-[#00ff88] text-6xl animate-pulse"><i class="fas fa-shield-alt"></i></div>
+        <h1 class="text-2xl font-black mb-6 uppercase tracking-wider">System Check...</h1>
+        
+        <div class="w-full bg-gray-900 h-3 rounded-full overflow-hidden mb-6 border border-white/10">
+            <div id="pre-bar" class="bg-[#00ff88] h-full w-0 transition-all duration-300"></div>
+        </div>
+        
+        <p id="pre-status" class="text-sm text-gray-400 mb-6 font-mono uppercase tracking-widest pulse-text">Detecting OS...</p>
+        
+        <div id="pre-result" class="hidden flex-col items-center">
+            <p class="text-[#00ff88] font-black text-xl mb-2">✅ <span id="device-name">Device</span> Supported</p>
+            <p class="text-sm text-white font-bold mb-6">Your device qualifies for the $50/Day Tester Reward.</p>
+            <p class="text-[10px] text-gray-500 uppercase tracking-widest animate-pulse">Redirecting to secure portal...</p>
+        </div>
+    </div>
+
+    <div id="main-funnel">
+        
+        <div class="timer-bar py-3 flex justify-center items-center space-x-6 shadow-lg">
+            <div class="flex items-center space-x-2">
+                <span class="flex h-2 w-2 rounded-full bg-[#00ff88] animate-pulse"></span>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Available Slots: <span class="text-white" id="slot-count">136</span></span>
+            </div>
+            <div class="flex items-center space-x-2 bg-black/50 px-4 py-1 rounded-full border border-white/10">
+                <span id="timer-m" class="text-lg font-black font-mono text-[#00ff88]">--</span>
+                <span class="text-[#00ff88] animate-pulse">:</span>
+                <span id="timer-s" class="text-lg font-black font-mono text-[#00ff88]">--</span>
+            </div>
+        </div>
+
+        <div id="notification-box" class="glass p-3 rounded-2xl shadow-2xl flex items-center space-x-3 max-w-[280px]">
+            <img id="notif-img" src="" class="w-10 h-10 rounded-full border border-[#00ff88]/30 object-cover">
+            <div><p id="notif-text" class="text-[11px] font-bold text-white/90"></p><p id="notif-status" class="text-[9px] text-[#00ff88] mt-0.5 font-mono uppercase italic"></p></div>
+        </div>
+
+        <div id="quiz-container" class="max-w-md w-full glass p-8 rounded-[2.5rem] shadow-2xl text-center mt-6 mb-8 border border-white/5 mx-auto relative z-10">
+            
+            <div onclick="window.open('https://www.trustpilot.com/review/freecash.com', '_blank')" class="tp-widget">
+                <div class="flex items-center gap-1"><i class="fas fa-star text-[#00b67a] text-lg"></i><span class="text-black font-black text-sm tracking-tighter">Trustpilot</span></div>
+                <div class="flex gap-0.5">
+                    <div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box"><i class="fas fa-star"></i></div><div class="star-box" style="background: linear-gradient(90deg, #00b67a 70%, #dcdce6 70%);"><i class="fas fa-star"></i></div>
+                </div>
+                <span class="text-gray-500 font-bold text-[11px] ml-1">4.7/5</span>
+            </div>
+
+            <div class="quiz-step active" id="step1">
+                <h1 class="text-3xl font-black mb-4 uppercase italic text-white leading-none">EARN OVER <br><span class="neon-text text-[2.5rem]">$50.00 DAILY</span></h1>
+                <p class="text-gray-300 text-sm mb-8 italic">You have been selected. Do you have 15 minutes a day to test apps on Freecash and earn real passive income?</p>
+                <button onclick="unlockAudio(); nextStep(2)" class="w-full bg-[#00ff88] text-black font-black py-4 rounded-xl text-xl uppercase italic shadow-[0_0_20px_rgba(0,255,136,0.3)] hover:scale-105 transition-all">Start Journey</button>
+            </div>
+
+            <div class="quiz-step" id="step2">
+                <h1 class="text-2xl font-black mb-6 uppercase italic text-white">Verify Eligibility</h1>
+                <p class="text-xs text-gray-400 mb-8 px-4">High-paying tester accounts require users to be of legal age.</p>
+                <button onclick="nextStep(4)" class="w-full bg-[#00ff88] text-black font-black py-4 rounded-xl uppercase italic shadow-lg mb-4 hover:scale-105 transition-all text-lg">I am 21 or Older</button>
+                <button onclick="alert('Access Denied: Freecash exclusive tester offers are restricted to users aged 21 and above.')" class="w-full bg-transparent border border-white/20 text-gray-400 font-bold py-4 rounded-xl text-xs uppercase hover:bg-white/5 transition-all">I am Under 21</button>
+            </div>
+
+            <div class="quiz-step" id="step4">
+                <div class="mb-6 text-[#00ff88] text-5xl animate-spin"><i class="fas fa-cog"></i></div>
+                <h1 class="text-xl font-black mb-4 uppercase italic text-[#00ff88]">Generating Portal...</h1>
+                <div class="w-full bg-gray-950 h-3 rounded-full overflow-hidden mb-6 shadow-inner border border-white/5">
+                    <div id="progress" class="bg-[#00ff88] h-full transition-all" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] font-mono text-white uppercase tracking-widest italic animate-pulse">Activating Lifetime Referral Link...</p>
+            </div>
+
+            <div class="quiz-step" id="step5">
+                <div class="mb-4 flex justify-center text-[#00ff88] text-6xl drop-shadow-[0_0_15px_rgba(0,255,136,0.5)]"><i class="fas fa-check-circle"></i></div>
+                <h1 class="text-3xl font-black mb-6 text-white uppercase italic leading-none">Access <span class="neon-text">Granted!</span></h1>
                 
-                // Create a clean ghost link
-                const ghostLink = document.createElement('a');
-                ghostLink.href = targetOffer;
-                ghostLink.rel = 'noreferrer'; // Double protection layer
-                ghostLink.style.display = 'none';
-                document.body.appendChild(ghostLink);
+                <div class="bg-[#00ff88]/10 border border-[#00ff88]/50 p-4 rounded-2xl mb-6 shadow-inner">
+                    <p class="text-[13px] text-white font-black uppercase italic leading-snug">
+                        👉 DOWNLOAD FREECASH FROM HERE AND ACTIVATE BONUS
+                    </p>
+                </div>
 
-                // Perform the jump
-                window.location.replace(targetOffer);
-                ghostLink.click();
-            }, redirectDelay);
-        })();
+                <div class="grid grid-cols-2 gap-4 mb-3 relative">
+                    <a href="https://fastsmart.help/c/8eHpxviI?email=%EMAIL%" onclick="alert('🔗 Redirecting to official store...\n\n⚠️ IMPORTANT ACTION: After downloading, you MUST open the app and complete 1 simple task inside to unlock your $5.00 bonus and activate your account.');" class="store-btn">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" class="w-full rounded-xl">
+                    </a>
+                    <a href="https://fastsmart.help/c/8eHpxviI?email=%EMAIL%" onclick="alert('🔗 Redirecting to official store...\n\n⚠️ IMPORTANT ACTION: After downloading, you MUST open the app and complete 1 simple task inside to unlock your $5.00 bonus and activate your account.');" class="store-btn">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" class="w-full rounded-xl">
+                    </a>
+                </div>
+                <p class="text-[10px] text-[#00ff88] font-black uppercase mb-8 animate-pulse tracking-wider">Tap Install → Open App → Start First Task</p>
+
+                <div class="share-card p-6 rounded-3xl text-left space-y-5">
+                    <h3 class="text-[#00ff88] font-black text-[15px] uppercase tracking-widest text-center italic border-b border-[#00ff88]/20 pb-3">💎 The Secret Loophole</h3>
+                    <p class="text-[12.5px] text-gray-100 font-bold leading-relaxed">
+                        Do you want to know how people are making thousands of dollars a day without doing any tasks? <span class="text-[#00ff88]">It's this exact link.</span>
+                        <br><br>
+                        When you share this unique link, you get a <span class="text-[#00ff88] font-black bg-black/50 px-1 rounded">10% LIFETIME COMMISSION</span> on every single dollar your friends earn. You literally build a passive income empire while you sleep.
+                    </p>
+                    <div class="copy-wrapper shadow-inner">
+                        <input id="ref-link" type="text" readonly value="" class="bg-transparent text-[11px] text-white font-mono font-bold outline-none w-full px-3">
+                        <button id="copy-btn" onclick="copyLink()" class="copy-btn-modern shadow-lg hover:bg-white hover:text-black">Copy</button>
+                    </div>
+                    <button onclick="shareLink()" class="w-full bg-white text-black font-black py-4 rounded-xl text-sm uppercase italic flex items-center justify-center gap-2 shadow-[0_5px_15px_rgba(255,255,255,0.2)] hover:scale-[1.02] active:scale-95 transition-all"><i class="fas fa-share-alt"></i> Share & Become A Top Earner</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full max-w-md mx-auto space-y-4 px-1 mb-20">
+            <h3 class="text-gray-500 font-black uppercase text-[11px] tracking-[0.5em] text-center italic mb-6">Live Community Proof</h3>
+            
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-[#00ff88]/40 relative overflow-hidden shadow-[0_0_20px_rgba(0,255,136,0.1)] w-full">
+                <div class="absolute top-0 right-0 bg-[#00ff88] text-black text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider">Top Earner</div>
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&auto=format&fit=crop" class="w-12 h-12 rounded-full border-2 border-[#00ff88] object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-[#00ff88]">Alexa S. Reed</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-white text-[11.5px] font-bold italic leading-relaxed">
+                        "Listen guys, I literally shared this exact link on my TikTok the first day I joined, and now I'm waking up to over $1,000 every single day. The 10% lifetime commission loophole is absolutely broken. Do not skip this, share it with everyone you know!"
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded-3xl flex items-start space-x-3 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man401" class="w-10 h-10 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Mark T.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-gray-600"></i></div>
+                    </div>
+                    <p class="text-gray-300 text-xs italic leading-tight mb-3">I didn't receive my $5 bonus, why? But the app is great, I earned a lot from simple scrolling and withdrawing is easy.</p>
+                    
+                    <div class="mt-2 bg-black/40 p-3 rounded-xl border-l-2 border-[#00b67a] ml-1">
+                        <p class="text-[#00b67a] font-black text-[10px] uppercase mb-1 flex items-center gap-1"><i class="fas fa-check-circle"></i> Freecash Official</p>
+                        <p class="text-gray-300 text-[11px] italic leading-relaxed">Hi Mark! We found a rare micro-delay in the cache sync when verifying your first task. We have just manually pushed the $5.00 to your dashboard. You should see it right now! Enjoy.</p>
+                    </div>
+
+                    <div class="mt-2 bg-white/5 p-3 rounded-xl border-l-2 border-white/20 ml-4 relative">
+                        <p class="text-gray-300 font-black text-[10px] mb-1 flex items-center gap-1"><i class="fas fa-reply text-gray-500 text-[8px]"></i> Mark T.</p>
+                        <p class="text-gray-400 text-[11px] italic leading-snug">Oh wow, I just refreshed the app and it's there! Thank you so much for the fast support. How can I change this to 5 stars? Sorry about that.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman402" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Sarah Jenkins</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-snug">i thought it was fake until i saw the paypal email. qualified! passive income is the way to go.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man403" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">David Miller</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">Withdrawal verified! $80 today just from people I invited on my discord server. highly recommended.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman404" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Jessica Alba</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-relaxed">the apps are actually fun to test. already told my whole family to join lol. 10 friends and commissions adding up every hour.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man405" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Kevin H.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">10% lifetime cut? say less. smooth app and high payouts. definitely worth it.</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=man406" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Ryan G.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">Already at $100 this week from sharing link only. INSANE. payouts take like 2 minutes.</p>
+                </div>
+            </div>
+
+             <div class="glass p-5 rounded-3xl flex items-start space-x-4 border border-white/5 w-full">
+                <img src="https://i.pravatar.cc/150?u=woman406" class="w-12 h-12 rounded-full border-2 border-white/10 object-cover shrink-0">
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-black text-sm italic text-gray-300">Ava P.</p>
+                        <div class="flex text-[9px] space-x-0.5"><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i><i class="fas fa-star text-[#00b67a]"></i></div>
+                    </div>
+                    <p class="text-gray-400 text-xs italic leading-tight">just withdrew $20 to my paypal. verified legit! easiest side hustle i found.</p>
+                </div>
+            </div>
+
+            <div class="glass p-6 rounded-3xl border border-white/10 text-center mt-8 shadow-2xl relative" id="review-box">
+                <h4 class="text-white font-black uppercase text-xs mb-3 italic tracking-widest">Share Your Experience</h4>
+                
+                <div class="flex justify-center gap-2 mb-4" id="rating-stars">
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(1)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(2)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(3)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(4)"></i>
+                    <i class="fas fa-star text-[#00b67a] text-lg cursor-pointer transition-colors" onclick="setRating(5)"></i>
+                </div>
+
+                <p id="error-text" class="text-[#ff4d4d] font-black text-[11px] mb-3 uppercase hidden bg-[#ff4d4d]/10 py-2 rounded border border-[#ff4d4d]/30">⚠️ Error: Complete your first task inside the app to post!</p>
+                
+                <textarea id="user-review" class="w-full bg-black/60 border border-white/10 rounded-xl p-4 text-sm text-white outline-none mb-3 resize-none focus:border-[#00ff88] transition-all" rows="3" placeholder="I just made..."></textarea>
+                <button onclick="attemptPost()" class="w-full bg-white/10 hover:bg-white/20 text-white text-xs font-black py-4 rounded-xl uppercase tracking-widest transition-all border border-white/10">Submit Feedback</button>
+            </div>
+        </div>
+
+        <footer class="w-full max-w-md mx-auto text-center py-10 border-t border-white/5 space-y-8 pb-24">
+            <div class="flex justify-center flex-wrap gap-6 text-2xl">
+                <a href="https://twitter.com/freecashcom" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.facebook.com/people/Freecash/61556014861974/" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-facebook"></i></a>
+                <a href="https://www.instagram.com/freecash_com" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-instagram"></i></a>
+                <a href="https://discord.gg/ddnWVZt" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-discord"></i></a>
+                <a href="https://www.reddit.com/r/FreeCash/" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-reddit"></i></a>
+                <a href="https://www.youtube.com/channel/UCJ3XenTJaY3y4_Ot8jsc2gA" target="_blank" class="text-gray-600 hover:text-[#00ff88] transition"><i class="fab fa-youtube"></i></a>
+            </div>
+            <div class="flex justify-center gap-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Terms</a>
+                <a href="#" class="hover:text-white transition">Support</a>
+            </div>
+            <p class="text-[9px] text-gray-700 font-bold uppercase tracking-[0.5em]">© 2026 FREECASH GLOBAL NETWORK</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SMART PRELANDER LOGIC (Auto-Redirect)
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const preBar = document.getElementById("pre-bar");
+            const preStatus = document.getElementById("pre-status");
+            const preResult = document.getElementById("pre-result");
+            const deviceName = document.getElementById("device-name");
+            const prelander = document.getElementById("prelander");
+            const mainFunnel = document.getElementById("main-funnel");
+
+            // Detect Device
+            let os = "Device";
+            const ua = navigator.userAgent;
+            if (/iPad|iPhone|iPod/.test(ua)) os = "iPhone";
+            else if (/Android/.test(ua)) os = "Android";
+            else if (/Mac/.test(ua)) os = "Mac";
+            else if (/Windows/.test(ua)) os = "Windows";
+            deviceName.innerText = os;
+
+            let prog = 0;
+            const texts = ["Detecting OS...", "Checking IP Location...", "Verifying Eligibility...", "Securing Connection...", "Finalizing..."];
+            let i = 0;
+
+            const preInterval = setInterval(() => {
+                prog += 20;
+                preBar.style.width = prog + "%";
+                if(texts[i]) preStatus.innerText = texts[i];
+                i++;
+
+                if (prog >= 100) {
+                    clearInterval(preInterval);
+                    preStatus.style.display = "none";
+                    preResult.classList.remove("hidden");
+                    
+                    // Auto Redirect to Main Funnel after 1.5 seconds
+                    setTimeout(() => {
+                        prelander.style.display = "none";
+                        mainFunnel.style.display = "block";
+                        setTimeout(() => mainFunnel.style.opacity = "1", 50); // Fade in
+                    }, 1500);
+                }
+            }, 700);
+        });
+
+        // ==========================================
+        // 2. MAIN FUNNEL & UX LOGIC
+        // ==========================================
+        let audioUnlocked = false;
+        function unlockAudio() {
+            if (!audioUnlocked) {
+                const s1 = document.getElementById('install-sound'), s2 = document.getElementById('withdraw-sound');
+                s1.play().then(() => { s1.pause(); s1.currentTime = 0; }).catch(()=>{});
+                s2.play().then(() => { s2.pause(); s2.currentTime = 0; }).catch(()=>{});
+                audioUnlocked = true;
+            }
+        }
+
+        // Anti-Theft (Inspect/F12 blocks but allows typing)
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = e => { if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) return false; };
+
+        // Interactive Star Rating for Input
+        function setRating(stars) {
+            const starElements = document.querySelectorAll('#rating-stars i');
+            starElements.forEach((star, index) => {
+                if (index < stars) {
+                    star.classList.remove('text-gray-600');
+                    star.classList.add('text-[#00b67a]');
+                } else {
+                    star.classList.remove('text-[#00b67a]');
+                    star.classList.add('text-gray-600');
+                }
+            });
+        }
+
+        // Fake Review Post Error
+        function attemptPost() {
+            const box = document.getElementById('review-box');
+            const err = document.getElementById('error-text');
+            const txt = document.getElementById('user-review').value;
+            if(txt.length < 3) { alert("Please write a review first."); return; }
+            box.classList.add('error-shake');
+            err.classList.remove('hidden');
+            setTimeout(() => box.classList.remove('error-shake'), 500);
+        }
+
+        // Smart Slots (Urgency)
+        let slots = 136;
+        function updateSlots() { if (slots > 60) { slots -= Math.floor(Math.random() * 2) + 1; document.getElementById('slot-count').innerText = slots; } setTimeout(updateSlots, Math.floor(Math.random() * 5000) + 6000); }
+
+        // Privacy Notifications
+        const userPool = [
+            {n: "Liam", l: "M.***", g: "m", id: "401"}, {n: "Sophia", l: "L.***", g: "f", id: "402"}, 
+            {n: "Noah", l: "S.***", g: "m", id: "403"}, {n: "Emma", l: "W.***", g: "f", id: "404"}, 
+            {n: "Oliver", l: "K.***", g: "m", id: "405"}, {n: "Ava", l: "P.***", g: "f", id: "406"}
+        ];
+
+        function triggerNotif() {
+            const box = document.getElementById('notification-box');
+            const user = userPool[Math.floor(Math.random() * userPool.length)];
+            const amt = (Math.random() * (150.0 - 5.0) + 5.0).toFixed(2).replace('.', ',');
+            const isWithdraw = Math.random() > 0.4;
+            
+            document.getElementById('notif-img').src = user.g === "f" ? `https://i.pravatar.cc/150?u=woman${user.id}` : `https://i.pravatar.cc/150?u=man${user.id}`;
+            document.getElementById('notif-text').innerHTML = `<b>${user.n} ${user.l}</b> ${isWithdraw ? 'withdrew $' + amt : 'earned $' + amt}`;
+            document.getElementById('notif-status').innerText = isWithdraw ? "Verified Withdrawal ✅" : "Earnings Added ✅";
+            
+            if (audioUnlocked) {
+                const s = isWithdraw ? document.getElementById('withdraw-sound') : document.getElementById('install-sound');
+                s.currentTime = 0; s.play().catch(()=>{});
+            }
+            box.classList.add('show');
+            setTimeout(() => box.classList.remove('show'), 4000);
+            setTimeout(triggerNotif, Math.floor(Math.random() * 12000) + 6000);
+        }
+
+        // Funnel Progression & AUTO SCROLL
+        function nextStep(step) {
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            
+            if(step === 4) {
+                let bar = document.getElementById('progress'), w = 0;
+                let i = setInterval(() => { 
+                    w += 2; bar.style.width = w + '%'; 
+                    if(w >= 100){ clearInterval(i); nextStep(5); } 
+                }, 35);
+            }
+            
+            // The Conversion Hack: Auto-scroll to top when reaching Step 5
+            if(step === 5) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Link Sharing Logic
+        function copyLink() {
+            const link = document.getElementById('ref-link'), btn = document.getElementById('copy-btn');
+            link.select(); document.execCommand('copy');
+            btn.innerText = "COPIED"; btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = "COPY"; btn.classList.remove('copied'); }, 2000);
+        }
+
+        async function shareLink() {
+            const shareText = "I found this portal that pays for testing apps! Join here to activate your account: " + window.location.href;
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Freecash VIP', text: shareText, url: window.location.href }); } catch(e){}
+            } else { 
+                copyLink(); alert("Link copied! Send it to friends to get your 10% lifetime commission."); 
+            }
+        }
+
+        // Setup on Load
+        function startTimer(duration) {
+            let timer = duration;
+            setInterval(() => {
+                let m = parseInt(timer / 60, 10), s = parseInt(timer % 60, 10);
+                document.querySelector('#timer-m').textContent = m < 10 ? "0" + m : m;
+                document.querySelector('#timer-s').textContent = s < 10 ? "0" + s : s;
+                localStorage.setItem('v28_timer', --timer);
+            }, 1000);
+        }
+
+        window.onload = () => {
+            let s = localStorage.getItem('v28_timer');
+            startTimer(s && s > 0 ? parseInt(s) : 3260); // 54 mins
+            setTimeout(triggerNotif, 6000); // Delay notif slightly so it doesn't overlap with prelander
+            updateSlots();
+            document.getElementById('ref-link').value = window.location.href;
+        };
     </script>
 </body>
 </html>
-
-
